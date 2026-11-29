@@ -123,6 +123,11 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-variatio
 .mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin:0 0 20px}@media(max-width:700px){.mini{grid-template-columns:minmax(0,1fr)}}
 #es2 path,#es2 circle{stroke:var(--bg);stroke-width:.8}
 .tally{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.tally span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-weight:700}
+.inf h3{margin:18px 0 6px;font-size:18px}.inf .lead{font-size:clamp(20px,2.4vw,26px);line-height:1.25;font-weight:700;margin:0 0 14px;text-wrap:balance}
+.chart2{position:relative;height:280px}.chart2 svg{position:absolute;inset:0;width:100%;height:100%}
+.ebar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}.ebar .t{height:16px;border-radius:4px;background:var(--empty);overflow:hidden}.ebar .t i{display:block;height:100%;background:var(--red)}.ebar b{text-align:right}
+.pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.pts article{background:var(--card);border-radius:12px;padding:14px}.pts h4{margin:0 0 4px;font-size:16px}.pts p{margin:0;font-size:15px;color:var(--mute)}
+.tl{list-style:none;padding:0;margin:0;border-left:3px solid var(--red)}.tl li{padding:6px 0 6px 14px;font-size:15px}.tl time{font-weight:800;color:var(--red);margin-right:8px;font-variation-settings:"wdth" 80}
 .flash{animation:fl 1.2s}
 @keyframes fl{0%{background:color-mix(in srgb,var(--red) 30%,transparent)}100%{background:transparent}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -139,7 +144,7 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-variatio
   <span>Próxima actualización <b id="nxt">—</b></span>
 </div></div>
 <nav class="tabbar" aria-label="Secciones"><div class="wrap" role="tablist">
-  <button role="tab" data-t="prediccion">Predicción IA</button><button role="tab" data-t="hemiciclo">Hemiciclo</button><button role="tab" data-t="mapa">Comunidades</button><button role="tab" data-t="evolucion">Evolución</button><button role="tab" data-t="registro">Registro IA</button><button role="tab" data-t="fuentes">Fuentes</button>
+  <button role="tab" data-t="prediccion">Predicción IA</button><button role="tab" data-t="hemiciclo">Hemiciclo</button><button role="tab" data-t="mapa">Comunidades</button><button role="tab" data-t="evolucion">Evolución</button><button role="tab" data-t="registro">Registro IA</button><button role="tab" data-t="informe">Informe IA</button><button role="tab" data-t="fuentes">Fuentes</button>
 </div></nav>
 
 <main>
@@ -213,6 +218,23 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-variatio
   <p class="note">La IA escribe, fundamenta y congela su predicción antes del escrutinio y al 25 %, 50 % y 75 % escrutado. Al terminar el recuento se compara cada una con el resultado final: en rojo, la más acertada para cada partido.</p>
   <div class="scroll"><table class="reg" id="reg"></table></div>
   <div class="pcards" id="pcards"></div>
+</div></section>
+
+<section class="band inf" data-tab="informe"><div class="wrap">
+  <h2 id="ih">Informe: qué ha aportado la IA en la noche electoral</h2>
+  <p class="lead" id="ilead"></p>
+  <h3>PP + Vox + UPN: lo que predijo la IA frente al recuento</h3>
+  <p class="note">Línea roja: escaños del bloque según la predicción en cada momento. Puntos grises: escaños provisionales del recuento. Banda: mayoría absoluta (176).</p>
+  <div class="chart2"><svg id="ich"></svg></div>
+  <h3 id="ieh">Error de cada predicción guardada</h3>
+  <p class="note" id="ien"></p>
+  <div id="ierr"></div>
+  <h3>Para qué ha servido la IA</h3>
+  <div class="pts" id="ipts"></div>
+  <h3>En qué se equivocó y qué corrigió</h3>
+  <div class="pts" id="ierrs"></div>
+  <h3>La noche, minuto a minuto</h3>
+  <ul class="tl" id="itl"></ul>
 </div></section>
 
 <section class="band" data-tab="fuentes"><div class="wrap">
@@ -341,7 +363,7 @@ function render(){
   return `<tr><td class="p"><i class="sw" style="background:${P[k].c}"></i>${esc(P[k].n)}</td><td>${v!=null?fmt(v)+" %":"—"}</td><td class="hide-s">${C&&C.seats?(C.seats[k]||0):"—"}</td><td><strong>${s}</strong> <span class="rng">${pr.rng[k][0]}–${pr.rng[k][1]}</span></td><td class="${d>0?"up":d<0?"dn":""}">${d==null?"—":(d>0?"+":"")+d}</td></tr>`}).join("");
  $("method").textContent=`Modelo: parte de ${A.kind==="pieurna"?"el sondeo a pie de urna":"la media de encuestas"}, corrige el sesgo del orden del recuento (en 2023 el PP ganó unos 4 puntos según avanzaba) y pesa cada vez más el recuento real. Rango = 80 % de 500 simulaciones.${A.kind!=="pieurna"?"":""} Frente Amplio se compara con Sumar 2023.`;
  if(st.phase)$("sub").textContent=`${st.phase}. Proyección de los 350 diputados que se recalcula a medida que avanza el recuento. Mayoría absoluta: 176.`;
- renderSources();drawChart();tickAgo();renderIA(pr,st);renderMap();renderReg();
+ renderSources();drawChart();tickAgo();renderIA(pr,st);renderMap();renderReg();renderInf();
 }
 let lastPR=null;
 function renderIA(pr,st){
@@ -442,10 +464,38 @@ function renderReg(){
  $("reg").innerHTML=h+"</tbody>";
  $("pcards").innerHTML=pr.map(p=>`<article class="pcard"><h3>${esc(p.hito)}</h3><time>${esc(tm(p.hora))} · ${fmt(p.escrutado||0,0)} % escrutado · mayoría PP+Vox ${Math.round((p.pR||0)*100)} %</time><p>${esc(p.texto||"")}</p>${Array.isArray(p.fund)&&p.fund.length?`<ul>${p.fund.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}</article>`).join("");
 }
-function showTab(t){const ok=["prediccion","hemiciclo","mapa","evolucion","registro","fuentes"];if(!ok.includes(t))t="prediccion";
+function renderInf(){
+ const st=D.state,inf=st.informe||{},pr=st.predicciones||[],fin=st.final||((st.escrutado||0)>=99.5&&st.counted?st.counted.seats:null),ref=fin||(st.counted&&st.counted.seats)||null;
+ const R=s=>RIGHT.reduce((a,k)=>a+((s||{})[k]||0),0);
+ $("ilead").textContent=inf.titular||(ref?`Con el ${fmt(st.escrutado||0,1)} % escrutado, PP, Vox y UPN suman ${R(ref)} escaños. El informe se completa al cerrar el recuento.`:"El informe se irá completando a lo largo de la noche.");
+ $("ieh").textContent=fin?"Error de cada predicción frente al resultado final":"Error de cada predicción frente al último recuento (provisional)";
+ if(ref&&pr.length){const ks=ORDER.filter(k=>(ref[k]||0)||pr.some(p=>(p.seats||{})[k]));
+  const rows=pr.map(p=>({h:p.hito,e:ks.reduce((a,k)=>a+Math.abs(((p.seats||{})[k]||0)-(ref[k]||0)),0)/ks.length,b:R(p.seats)-R(ref)}));const mx=Math.max(...rows.map(r=>r.e),1);
+  $("ien").textContent=`Media de escaños de diferencia por partido. Entre paréntesis, error en el bloque PP + Vox + UPN (referencia: ${R(ref)}).`;
+  $("ierr").innerHTML=rows.map(r=>`<div class="ebar"><span>${esc(r.h)}</span><span class="t"><i style="width:${(r.e/mx*100).toFixed(0)}%"></i></span><b>${fmt(r.e,1)} <span class="rng">(${r.b>0?"+":""}${r.b})</span></b></div>`).join("")}
+ else{$("ien").textContent="";$("ierr").innerHTML='<p class="note">Aún no hay predicciones para comparar.</p>'}
+ const cards=a=>(a||[]).map(x=>`<article><h4>${esc(x[0])}</h4><p>${esc(x[1])}</p></article>`).join("")||'<p class="note">Se completará al cierre.</p>';
+ $("ipts").innerHTML=cards(inf.puntos);$("ierrs").innerHTML=cards(inf.errores);
+ $("itl").innerHTML=(inf.momentos||[]).map(m=>`<li><time>${esc(m[0])}</time>${esc(m[1])}</li>`).join("");
+ drawInf();
+}
+function drawInf(){const s=$("ich");if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const pr=(D.state.predicciones||[]).map(p=>({t:new Date(p.hora),v:RIGHT.reduce((a,k)=>a+((p.seats||{})[k]||0),0)}));
+ const hs=D.history.filter(h=>h.counted&&h.counted.seats).map(h=>({t:new Date(h.t),v:RIGHT.reduce((a,k)=>a+(h.counted.seats[k]||0),0)}));
+ const all=[...pr,...hs];if(!all.length){s.innerHTML="";return}
+ const t0=Math.min(...all.map(x=>+x.t)),t1=Math.max(...all.map(x=>+x.t))||t0+1,m={l:34,r:12,t:10,b:26},lo=160,hi=200;
+ const X=t=>m.l+(W-m.l-m.r)*((+t-t0)/Math.max(1,t1-t0)),Y=v=>m.t+(H-m.t-m.b)*(1-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo));
+ let g=`<rect x="${m.l}" y="${Y(hi)}" width="${W-m.l-m.r}" height="${Y(176)-Y(hi)}" fill="currentColor" opacity=".07"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(176)}" y2="${Y(176)}" stroke="currentColor" stroke-dasharray="4 3" opacity=".5"/>`;
+ [160,170,176,180,190,200].forEach(v=>g+=`<text x="${m.l-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`);
+ const step=W<520?3600e3:1800e3;for(let t=Math.ceil(t0/step)*step;t<=t1;t+=step)g+=`<text x="${X(t)}" y="${H-6}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${tm(new Date(t).toISOString())}</text>`;
+ g+=hs.sort((a,b)=>a.t-b.t).map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="4" fill="#9aa7b4"/>`).join("");
+ pr.sort((a,b)=>a.t-b.t);g+=`<path d="${pr.map((p,i)=>(i?"L":"M")+X(p.t).toFixed(1)+" "+Y(p.v).toFixed(1)).join("")}" fill="none" stroke="var(--red)" stroke-width="3"/>`+pr.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="5" fill="var(--red)"/><text x="${X(p.t)}" y="${Y(p.v)-9}" font-size="11" text-anchor="middle" fill="var(--red)" font-weight="700">${p.v}</text>`).join("");
+ s.innerHTML=g;s.style.color="var(--ink)";}
+const ro3=new ResizeObserver(drawInf);ro3.observe($("ich"));
+function showTab(t){const ok=["prediccion","hemiciclo","mapa","evolucion","registro","informe","fuentes"];if(!ok.includes(t))t="prediccion";
  document.querySelectorAll("[data-tab]").forEach(x=>x.hidden=x.dataset.tab!==t);
  document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===t)));
- requestAnimationFrame(()=>{drawChart();drawHist()});}
+ requestAnimationFrame(()=>{drawChart();drawHist();drawInf()});}
 document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}showTab(b.dataset.t);window.scrollTo(0,0)});
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 function renderSources(){
