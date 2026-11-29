@@ -349,8 +349,8 @@ function renderIA(pr,st){
  const sR=RIGHT.reduce((a,k)=>a+(pr.seats[k]||0),0);
  const tiles=[[`${P[fk].n} primera fuerza`,pf],["PP + Vox llegan a 176",pr.pR],["Partidos de la investidura 2023 llegan a 176",pr.pI],["PP gobierna en solitario (176)",pr.pPP]];
  $("probs").innerHTML=tiles.map(([t,v])=>`<div class="pr"><strong>${pc(v)}</strong><span>${esc(t)}</span><div class="m"><i style="width:${(v*100).toFixed(0)}%"></i></div></div>`).join("");
- const verb=v=>v>=.9?"casi segura":v>=.7?"muy probable":v>=.55?"probable":v>=.45?"en el aire":v>=.3?"poco probable":"muy improbable";
- $("iah").textContent=`${P[fk].n} gana (${pc(pf)}) y la mayoría de PP + Vox es ${verb(pr.pR)}: ${sR} escaños previstos (${pc(pr.pR)})`;
+ const verb=v=>v>=.9?"es casi segura":v>=.7?"es muy probable":v>=.55?"es probable":v>=.45?"está en el aire":v>=.3?"es poco probable":"es muy improbable";
+ $("iah").textContent=`${P[fk].n} gana (${pc(pf)}) y la mayoría de PP + Vox ${verb(pr.pR)}: ${sR} escaños previstos (${pc(pr.pR)})`;
  const ia=st.ia;if(ia&&ia.texto){$("iat").textContent=ia.titular||"Lectura de la IA";$("iax").textContent=ia.texto;$("iaw").textContent="Escrita por Claude a las "+tm(ia.hora||st.updated)}
  renderBlocs2(pr);drawHist();
 }
