@@ -239,11 +239,11 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-variatio
 const P={
  PODEMOS:{n:"Podemos",c:"#6b2e7e",r:0},FA:{n:"Frente Amplio",c:"#e5197e",r:0},COMP:{n:"Compromís",c:"#e65a1e",r:1},BILDU:{n:"EH Bildu",c:"#00b2a5",r:1},BNG:{n:"BNG",c:"#76b5e3",r:1},
  ERC:{n:"ERC",c:"#f2b316",r:1},PSOE:{n:"PSOE",c:"#e30613",r:0},PNV:{n:"PNV",c:"#2e8b3e",r:1},JUNTS:{n:"Junts",c:"#20c0b0",r:1},
- CC:{n:"CC",c:"#f7d417",r:1},OTROS:{n:"Otros",c:"#9a9a9a",r:1},UPN:{n:"UPN",c:"#1d3f8f",r:1},PP:{n:"PP",c:"#1d84ce",r:0},SALF:{n:"SALF",c:"#8a8a8a",r:0},VOX:{n:"Vox",c:"#5ac035",r:0}};
+ CC:{n:"CC",c:"#f7d417",r:1},ADELANTE:{n:"Adelante Andalucía",c:"#2fa36b",r:1},OTROS:{n:"Otros",c:"#9a9a9a",r:1},UPN:{n:"UPN",c:"#1d3f8f",r:1},PP:{n:"PP",c:"#1d84ce",r:0},SALF:{n:"SALF",c:"#8a8a8a",r:0},VOX:{n:"Vox",c:"#5ac035",r:0}};
 const ORDER=Object.keys(P);
 const S23={PP:137,PSOE:121,VOX:33,FA:31,ERC:7,JUNTS:7,BILDU:6,PNV:5,BNG:1,CC:1,UPN:1};
 const BIAS={PP:1.0,PSOE:0.9,VOX:-0.2,FA:-0.9,PODEMOS:-0.3,ERC:-0.4,JUNTS:0.1};
-const RIGHT=["PP","VOX","UPN","SALF"],INV=["PSOE","FA","COMP","PODEMOS","ERC","JUNTS","BILDU","PNV","BNG","CC"];
+const RIGHT=["PP","VOX","UPN","SALF"],INV=["PSOE","FA","COMP","PODEMOS","ADELANTE","ERC","JUNTS","BILDU","PNV","BNG","CC"];
 /* Datos de partida (se sustituyen en cuanto llega la base de datos) */
 const SEED={
  state:{updated:"2026-11-29T18:50:00+01:00",escrutado:0,participacion:68.15,participacion_hora:"18:00",phase:"Colegios abiertos",counted:null},
@@ -288,7 +288,7 @@ function project(st,mc=true){
  const A=anchor(),p=Math.min(1,(st.escrutado||0)/100),C=st.counted;
  let pct={};
  if(C&&C.pct&&p>0){const w=Math.min(1,Math.pow(p,0.6)*1.15);
-  ORDER.forEach(k=>{const c=(C.pct[k]||0)-(BIAS[k]||0)*(1-p);pct[k]=w*c+(1-w)*(A.pct[k]||0)})}
+  ORDER.forEach(k=>{const c=(C.pct[k]||0)-(BIAS[k]||0)*(1-p),wk=P[k].r?p*p:w;pct[k]=wk*c+(1-wk)*(A.pct[k]||0)})}
  else pct={...A.pct};
  const lam=C&&C.seats?Math.pow(p,3):0;
  const blend=m=>{if(!lam)return m;const o={};ORDER.forEach(k=>o[k]=lam*(C.seats[k]||0)+(1-lam)*(m[k]||0));return lr(o,350)};
@@ -357,7 +357,7 @@ function renderIA(pr,st){
 function renderBlocs2(pr){
  const S=k=>pr.seats[k]||0,B=[
   {n:"PP + Vox",parts:[["PP + UPN",S("PP")+S("UPN"),"#1d84ce"],["Vox",S("VOX"),"#5ac035"],["SALF",S("SALF"),"#8a8a8a"]]},
-  {n:"PSOE + toda la izquierda",parts:[["PSOE",S("PSOE"),"#e30613"],["Frente Amplio + Podemos",S("FA")+S("PODEMOS"),"#a05ac0"],["ERC, Bildu, BNG",S("ERC")+S("BILDU")+S("BNG"),"#f08a24"]]},
+  {n:"PSOE + toda la izquierda",parts:[["PSOE",S("PSOE"),"#e30613"],["Frente Amplio + Podemos",S("FA")+S("PODEMOS"),"#a05ac0"],["ERC, Bildu, BNG, Adelante, Compromís",S("ERC")+S("BILDU")+S("BNG")+S("ADELANTE")+S("COMP"),"#f08a24"]]},
   {n:"Partidos bisagra",parts:[["Junts, PNV, CC",S("JUNTS")+S("PNV")+S("CC"),"#20a0a0"]]}];
  $("blocs2").innerHTML=B.map(b=>{const t=b.parts.reduce((a,p)=>a+p[1],0),d=t-176;
   return `<div class="b2"><div class="hd">${esc(b.n)}<span>${b.n==="Partidos bisagra"?"decisivos si ningún bloque llega a 176":d>=0?`<strong style="color:var(--ink)">${d} por encima</strong> de la mayoría`:`a <strong style="color:var(--ink)">${-d}</strong> de la mayoría`}</span></div>
