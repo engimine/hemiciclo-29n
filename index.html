@@ -111,6 +111,14 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-variatio
 .prov{margin-top:12px}.prov details{border-top:1px solid var(--line);padding:8px 0}.prov summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none;font-size:15px}
 .prov summary::-webkit-details-marker{display:none}.prov summary b{margin-left:auto;font-variation-settings:"wdth" 80}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chips span{font-size:12px;padding:2px 7px;border-radius:10px;color:#fff;font-weight:700}
+.blocs2{margin:4px 0 20px;display:grid;gap:18px}
+.b2 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:17px;margin-bottom:6px}
+.b2 .hd span{font-size:14px;color:var(--mute);font-weight:500}
+.b2 .tr{position:relative;height:44px;border-radius:6px;background:var(--empty);display:flex;overflow:visible}
+.b2 .tr i{height:100%;transition:width .8s ease}.b2 .tr i:first-child{border-radius:6px 0 0 6px}
+.b2 .tr .n{position:absolute;top:50%;transform:translateY(-50%);font-size:30px;font-weight:800;font-variation-settings:"wdth" 70;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);padding-right:8px}
+.b2 .tr .mj{position:absolute;left:50.29%;top:-10px;bottom:-10px;width:3px;background:var(--ink)}
+.b2 .ft{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
 .flash{animation:fl 1.2s}
 @keyframes fl{0%{background:color-mix(in srgb,var(--red) 30%,transparent)}100%{background:transparent}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -135,6 +143,8 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-variatio
   <span class="tag">● La IA predice · se recalcula con cada dato</span>
   <h2 id="iah">Calculando la predicción…</h2>
   <div class="probs" id="probs"></div>
+  <h3 style="margin:0 0 4px;font-size:17px">Bloques en el Congreso según la predicción <span class="note">· línea negra: 176</span></h3>
+  <div class="blocs2" id="blocs2"></div>
   <div class="iagrid">
     <div><h3 style="margin:0 0 4px;font-size:17px">Escaños de PP + Vox en 2.000 simulaciones</h3>
       <p class="note" style="margin:0 0 6px">Cada barra cuenta cuántas simulaciones acaban con ese número de escaños. Línea roja: mayoría absoluta (176).</p>
@@ -336,7 +346,17 @@ function renderIA(pr,st){
  const verb=v=>v>=.9?"casi segura":v>=.7?"muy probable":v>=.55?"probable":v>=.45?"en el aire":v>=.3?"poco probable":"muy improbable";
  $("iah").textContent=`${P[fk].n} gana (${pc(pf)}) y la mayoría de PP + Vox es ${verb(pr.pR)}: ${sR} escaños previstos (${pc(pr.pR)})`;
  const ia=st.ia;if(ia&&ia.texto){$("iat").textContent=ia.titular||"Lectura de la IA";$("iax").textContent=ia.texto;$("iaw").textContent="Escrita por Claude a las "+tm(ia.hora||st.updated)}
- drawHist();
+ renderBlocs2(pr);drawHist();
+}
+function renderBlocs2(pr){
+ const S=k=>pr.seats[k]||0,B=[
+  {n:"PP + Vox",parts:[["PP + UPN",S("PP")+S("UPN"),"#1d84ce"],["Vox",S("VOX"),"#5ac035"],["SALF",S("SALF"),"#8a8a8a"]]},
+  {n:"PSOE + toda la izquierda",parts:[["PSOE",S("PSOE"),"#e30613"],["Frente Amplio + Podemos",S("FA")+S("PODEMOS"),"#a05ac0"],["ERC, Bildu, BNG",S("ERC")+S("BILDU")+S("BNG"),"#f08a24"]]},
+  {n:"Partidos bisagra",parts:[["Junts, PNV, CC",S("JUNTS")+S("PNV")+S("CC"),"#20a0a0"]]}];
+ $("blocs2").innerHTML=B.map(b=>{const t=b.parts.reduce((a,p)=>a+p[1],0),d=t-176;
+  return `<div class="b2"><div class="hd">${esc(b.n)}<span>${b.n==="Partidos bisagra"?"decisivos si ningún bloque llega a 176":d>=0?`<strong style="color:var(--ink)">${d} por encima</strong> de la mayoría`:`a <strong style="color:var(--ink)">${-d}</strong> de la mayoría`}</span></div>
+  <div class="tr">${b.parts.filter(p=>p[1]).map(p=>`<i style="width:${(p[1]/350*100).toFixed(2)}%;background:${p[2]}" title="${esc(p[0])}: ${p[1]}"></i>`).join("")}<span class="n" style="left:calc(${(t/350*100).toFixed(2)}% - 70px)">${t}</span><span class="mj"></span></div>
+  <div class="ft">${b.parts.filter(p=>p[1]).map(p=>`<span><i class="sw" style="background:${p[2]};display:inline-block;vertical-align:-1px"></i> ${esc(p[0])} ${p[1]}</span>`).join("")}</div></div>`}).join("");
 }
 function drawHist(){
  const s=$("hist"),pr=lastPR;if(!s||!pr)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
