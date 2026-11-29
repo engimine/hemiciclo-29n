@@ -242,7 +242,7 @@ const P={
  CC:{n:"CC",c:"#f7d417",r:1},ADELANTE:{n:"Adelante Andalucía",c:"#2fa36b",r:1},OTROS:{n:"Otros",c:"#9a9a9a",r:1},UPN:{n:"UPN",c:"#1d3f8f",r:1},PP:{n:"PP",c:"#1d84ce",r:0},SALF:{n:"SALF",c:"#8a8a8a",r:0},VOX:{n:"Vox",c:"#5ac035",r:0}};
 const ORDER=Object.keys(P);
 const S23={PP:137,PSOE:121,VOX:33,FA:31,ERC:7,JUNTS:7,BILDU:6,PNV:5,BNG:1,CC:1,UPN:1};
-const BIAS={PP:1.0,PSOE:0.9,VOX:-0.2,FA:-0.9,PODEMOS:-0.3,ERC:-0.4,JUNTS:0.1};
+const BIAS={PP:-1.2,PSOE:0.6,VOX:-0.3,FA:0.3,ERC:-0.2,JUNTS:-0.1};/* precedente 23J: el PP ganó ~4 puntos durante el recuento */
 const RIGHT=["PP","VOX","UPN","SALF"],INV=["PSOE","FA","COMP","PODEMOS","ADELANTE","ERC","JUNTS","BILDU","PNV","BNG","CC"];
 /* Datos de partida (se sustituyen en cuanto llega la base de datos) */
 const SEED={
@@ -275,9 +275,10 @@ function lr(vals,total){ /* largest remainder to integer total */
  const out={};sc.forEach(o=>out[o.p]=o.f);return out;
 }
 function seatsFrom(pct,A){
- const reg={},nat={};
+ const reg={},nat={},isC=!!A.counted,A0=anchor();
  ORDER.forEach(p=>{const v=Math.max(0,pct[p]||0),av=A.pct[p]||0,as=A.seats[p]||0;
-  let s=av>0?as*Math.pow(v/av,P[p].r?1:1.6):0;
+  let s=av>0?as*Math.pow(v/av,P[p].r?1:(isC?1.2:1.6)):0;
+  if(isC&&P[p].r)s=A.seats[p]!=null?A.seats[p]:(A0.seats[p]||0);
   if(!as&&!P[p].r&&v>3)s=v*2.6;
   if(P[p].r)reg[p]=Math.max(0,Math.round(s));else nat[p]=s;});
  const rs=Object.values(reg).reduce((a,b)=>a+b,0);
@@ -290,13 +291,13 @@ function project(st,mc=true){
  if(C&&C.pct&&p>0){const w=Math.min(1,Math.pow(p,0.6)*1.15);
   ORDER.forEach(k=>{const c=(C.pct[k]||0)-(BIAS[k]||0)*(1-p),wk=P[k].r?p*p:w;pct[k]=wk*c+(1-wk)*(A.pct[k]||0)})}
  else pct={...A.pct};
- const lam=C&&C.seats?Math.pow(p,3):0;
+ const lam=C&&C.seats?Math.pow(p,3):0;const SA=(C&&C.pct&&C.seats&&p>=0.15)?{pct:C.pct,seats:C.seats,counted:true}:A;
  const blend=m=>{if(!lam)return m;const o={};ORDER.forEach(k=>o[k]=lam*(C.seats[k]||0)+(1-lam)*(m[k]||0));return lr(o,350)};
- const seats=blend(seatsFrom(pct,A));
+ const seats=blend(seatsFrom(pct,SA));
  if(!mc)return{pct,seats};
  const N=2000,draws=[],sumR=[];let rgt=0,inv=0,ppSolo=0;const first={};
- for(let i=0;i<N;i++){const q={};ORDER.forEach(k=>{const v=pct[k]||0;q[k]=v+randn()*(0.25+1.8*(1-p))*Math.sqrt(Math.max(v,0.5)/25)});
-  const s=blend(seatsFrom(q,A));draws.push(s);
+ for(let i=0;i<N;i++){const q={},bz=randn();ORDER.forEach(k=>{const v=pct[k]||0;q[k]=v+(BIAS[k]||0)*(1-p)*bz+randn()*(0.25+1.8*(1-p))*Math.sqrt(Math.max(v,0.5)/25)});
+  const s=blend(seatsFrom(q,SA));draws.push(s);
   const r=RIGHT.reduce((a,k)=>a+(s[k]||0),0);sumR.push(r);if(r>=176)rgt++;if((s.PP||0)>=176)ppSolo++;
   let fk=ORDER[0];ORDER.forEach(k=>{if((s[k]||0)>(s[fk]||0))fk=k});first[fk]=(first[fk]||0)+1;if(INV.reduce((a,k)=>a+(s[k]||0),0)>=176)inv++;}
  const rng={};ORDER.forEach(k=>{const a=draws.map(d=>d[k]||0).sort((x,y)=>x-y);rng[k]=[a[Math.floor(N*.1)],a[Math.floor(N*.9)]]});
@@ -338,7 +339,7 @@ function render(){
  $("tb").innerHTML=ORDER.filter(k=>(pr.seats[k]||0)||(A.seats[k]||0)||(C&&C.pct&&C.pct[k]>=1)).sort((a,b)=>(pr.seats[b]||0)-(pr.seats[a]||0)).map(k=>{
   const s=pr.seats[k]||0,d=S23[k]!=null?s-S23[k]:null,v=C&&C.pct&&p?C.pct[k]:pr.pct[k];
   return `<tr><td class="p"><i class="sw" style="background:${P[k].c}"></i>${esc(P[k].n)}</td><td>${v!=null?fmt(v)+" %":"—"}</td><td class="hide-s">${C&&C.seats?(C.seats[k]||0):"—"}</td><td><strong>${s}</strong> <span class="rng">${pr.rng[k][0]}–${pr.rng[k][1]}</span></td><td class="${d>0?"up":d<0?"dn":""}">${d==null?"—":(d>0?"+":"")+d}</td></tr>`}).join("");
- $("method").textContent=`Modelo: parte de ${A.kind==="pieurna"?"el sondeo a pie de urna":"la media de encuestas"}, corrige el sesgo del voto rural que se cuenta antes y pesa cada vez más el recuento real. Rango = 80 % de 500 simulaciones.${A.kind!=="pieurna"?"":""} Frente Amplio se compara con Sumar 2023.`;
+ $("method").textContent=`Modelo: parte de ${A.kind==="pieurna"?"el sondeo a pie de urna":"la media de encuestas"}, corrige el sesgo del orden del recuento (en 2023 el PP ganó unos 4 puntos según avanzaba) y pesa cada vez más el recuento real. Rango = 80 % de 500 simulaciones.${A.kind!=="pieurna"?"":""} Frente Amplio se compara con Sumar 2023.`;
  if(st.phase)$("sub").textContent=`${st.phase}. Proyección de los 350 diputados que se recalcula a medida que avanza el recuento. Mayoría absoluta: 176.`;
  renderSources();drawChart();tickAgo();renderIA(pr,st);renderMap();renderReg();
 }
